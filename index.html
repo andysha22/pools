@@ -41,7 +41,30 @@
 <script>
   // Your pools site (the real /exec link). Anything after ? (like ?page=bm&tab=picks&t=...) is passed through.
   var SITE = 'https://script.google.com/macros/s/AKfycbxnD_4WNzDFcc2IiyF7LlfvUGSlFeiArqolzwKMZ_cnQB4QmBUQH9PbtemQDn-3ZBWQbQ/exec';
-  document.getElementById('site').src = SITE + location.search;
+  // "Remember me": who you are + your private codes, kept on this phone only.
+  var ME = {}; try { ME = JSON.parse(localStorage.getItem('gns_me') || '{}'); } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  q.set('mt', JSON.stringify(ME));
+  document.getElementById('site').src = SITE + '?' + q.toString();
+
+  // Link this phone's alerts to the person (so reminders can go to just them).
+  function linkAlerts(email) {
+    if (!email) return;
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(function (OneSignal) { OneSignal.login(String(email).trim().toLowerCase()); });
+  }
+  linkAlerts(ME.email);
+
+  // The pools site tells the app what to remember.
+  window.addEventListener('message', function (ev) {
+    if (!/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(ev.origin)) return;
+    var d = ev.data || {};
+    if (d.gns !== 'remember' || !d.me) return;
+    var had = ME.email;
+    ME = d.me;
+    try { localStorage.setItem('gns_me', JSON.stringify(ME)); } catch (e) {}
+    if (ME.email && ME.email !== had) linkAlerts(ME.email);
+  });
 </script>
 </body>
 </html>
