@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GnS Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b22318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GnS Admin">
+<link rel="manifest" href="admin-manifest.json">
+<link rel="icon" type="image/png" href="admin-192.png">
+<link rel="apple-touch-icon" href="admin-apple.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #eef4f9; font-family: Arial, sans-serif; }
+  iframe { border: 0; width: 100%; height: 100%; display: block; }
+  #ask { max-width: 360px; margin: 80px auto; padding: 20px; background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.1); display: none; }
+  #ask input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; }
+  #ask button { width: 100%; padding: 12px; font-size: 16px; background: #b22318; color: #fff; border: 0; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div id="ask"><b>Admin key</b><div style="color:#666;font-size:14px">Enter it once. This phone remembers it.</div>
+  <input id="k" autocomplete="off" autocapitalize="off"><button id="go">Open admin</button></div>
+<iframe id="site" title="GnS Admin" allow="clipboard-write" style="display:none"></iframe>
+<script>
+  // The admin key is NOT in this file (GitHub pages are public). It's typed once and kept on this phone only.
+  var SITE = 'https://script.google.com/macros/s/AKfycbxnD_4WNzDFcc2IiyF7LlfvUGSlFeiArqolzwKMZ_cnQB4QmBUQH9PbtemQDn-3ZBWQbQ/exec';
+  function openAdmin(key) {
+    document.getElementById('ask').style.display = 'none';
+    var f = document.getElementById('site');
+    f.style.display = 'block';
+    f.src = SITE + '?page=admin&key=' + encodeURIComponent(key);
+  }
+  var key = ''; try { key = localStorage.getItem('gns_admin_key') || ''; } catch (e) {}
+  // ?key=... once (or ?reset) also works
+  var q = new URLSearchParams(location.search);
+  if (q.has('reset')) { try { localStorage.removeItem('gns_admin_key'); } catch (e) {} key = ''; }
+  if (q.get('key')) { key = q.get('key'); try { localStorage.setItem('gns_admin_key', key); } catch (e) {} history.replaceState(null, '', 'admin.html'); }
+  if (key) openAdmin(key);
+  else {
+    document.getElementById('ask').style.display = 'block';
+    document.getElementById('go').onclick = function () {
+      var k = document.getElementById('k').value.trim(); if (!k) return;
+      try { localStorage.setItem('gns_admin_key', k); } catch (e) {}
+      openAdmin(k);
+    };
+  }
+</script>
+</body>
+</html>

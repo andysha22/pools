@@ -1,0 +1,14 @@
+{
+  "id": "gns-admin",
+  "name": "Grip n Sip Pools Admin",
+  "short_name": "GnS Admin",
+  "start_url": "admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#145c34",
+  "theme_color": "#b22318",
+  "icons": [
+    { "src": "admin-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
