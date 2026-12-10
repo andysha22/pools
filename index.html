@@ -16,6 +16,25 @@
   html, body { margin: 0; height: 100%; background: #eef4f9; }
   iframe { border: 0; width: 100%; height: 100%; display: block; }
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "cd363722-c296-4a31-9306-f91cf11a884d",
+      serviceWorkerPath: "pools/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/pools/" },
+      notifyButton: { enable: true, position: "bottom-left", size: "medium",
+        text: { "tip.state.unsubscribed": "Get alerts for new pools",
+                "tip.state.subscribed": "Alerts are on",
+                "tip.state.blocked": "Alerts are blocked",
+                "message.action.subscribed": "You're in! Alerts are on.",
+                "dialog.main.title": "Pool alerts",
+                "dialog.main.button.subscribe": "TURN ON ALERTS",
+                "dialog.main.button.unsubscribe": "TURN OFF ALERTS" } }
+    });
+  });
+</script>
 </head>
 <body>
 <iframe id="site" title="Grip n Sip Pools" allow="clipboard-write"></iframe>
