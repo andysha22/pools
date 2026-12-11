@@ -60,6 +60,12 @@
     if (!window.OS) { alert('One sec, still loading. Try again.'); return; }
     try { await OS.User.PushSubscription.optIn(); } catch (e) { alert('Could not turn on alerts: ' + e); }
     alertUpdate();
+    // Alerts on but the app doesn't know who this is yet: open the "who are you?" page so reminders can reach just them.
+    var me = {}; try { me = JSON.parse(localStorage.getItem('gns_me') || '{}'); } catch (e) {}
+    if (OS.User.PushSubscription.optedIn && !me.email) {
+      var q = new URLSearchParams(); q.set('page', 'me'); q.set('mt', JSON.stringify(me));
+      document.getElementById('site').src = SITE + '?' + q.toString();
+    }
   }
 </script>
 </head>
