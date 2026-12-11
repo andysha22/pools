@@ -21,6 +21,15 @@
     background: #e8742c; color: #fff; border: 0; border-radius: 22px; padding: 11px 16px; font: 700 15px Arial, sans-serif;
     box-shadow: 0 3px 10px rgba(0,0,0,.3); }
 </style>
+<script>
+  // First visit on a phone browser (not the installed app, not a deep link): show the setup steps first.
+  (function () {
+    var mobile = /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
+    var installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    var seen = false; try { seen = !!localStorage.getItem('gns_setup_seen'); } catch (e) {}
+    if (mobile && !installed && !seen && !location.search) location.replace('setup.html');
+  })();
+</script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -49,7 +58,7 @@
   }
   async function alertTap() {
     if (IOS && !INSTALLED) {
-      alert('To get alerts on iPhone:\n1. Tap Share (square with the arrow)\n2. Add to Home Screen\n3. Open GnS Pools from the home-screen icon and tap 🔔 Turn on alerts');
+      location.href = 'setup.html';   // step-by-step setup (handles both Safari layouts)
       return;
     }
     if (window.Notification && Notification.permission === 'denied') {
