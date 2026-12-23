@@ -71,7 +71,7 @@
     alertUpdate();
     // Alerts on but the app doesn't know who this is yet: open the "who are you?" page so reminders can reach just them.
     var me = {}; try { me = JSON.parse(localStorage.getItem('gns_me') || '{}'); } catch (e) {}
-    if (OS.User.PushSubscription.optedIn && !me.email) {
+    if (OS.User.PushSubscription.optedIn && !me.phone) {
       var q = new URLSearchParams(); q.set('page', 'me'); q.set('mt', JSON.stringify(me));
       document.getElementById('site').src = SITE + '?' + q.toString();
     }
@@ -90,13 +90,17 @@
   q.set('mt', JSON.stringify(ME));
   document.getElementById('site').src = SITE + '?' + q.toString();
 
-  // Link this phone's alerts to the person (so reminders can go to just them).
-  function linkAlerts(email) {
-    if (!email) return;
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    OneSignalDeferred.push(function (OneSignal) { OneSignal.login(String(email).trim().toLowerCase()); });
+  // Link this phone's alerts to the person (so reminders can go to just them): cell number, or email until they've added a number.
+  function whoId(me) {
+    var d = String(me.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    return d.length === 10 ? d : String(me.email || '').trim().toLowerCase();
   }
-  linkAlerts(ME.email);
+  function linkAlerts(id) {
+    if (!id) return;
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(function (OneSignal) { return OneSignal.login(id); });
+  }
+  linkAlerts(whoId(ME));
   alertUpdate();
 
   // The pools site tells the app what to remember.
@@ -104,10 +108,10 @@
     if (!/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(ev.origin)) return;
     var d = ev.data || {};
     if (d.gns !== 'remember' || !d.me) return;
-    var had = ME.email;
+    var had = whoId(ME);
     ME = d.me;
     try { localStorage.setItem('gns_me', JSON.stringify(ME)); } catch (e) {}
-    if (ME.email && ME.email !== had) linkAlerts(ME.email);
+    if (whoId(ME) !== had) linkAlerts(whoId(ME));
   });
 </script>
 </body>
